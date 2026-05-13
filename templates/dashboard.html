@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - VoiceAnimate AI</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            color: white; margin: 0; padding: 20px;
+        }
+        .dashboard { width: 95%; max-width: 1100px; margin: 0 auto; }
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 30px;
+        }
+        .logout-btn { color: #ff4d4d; text-decoration: none; font-weight: bold; border: 1px solid #ff4d4d; padding: 5px 15px; border-radius: 20px; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 25px; border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .full-width { grid-column: 1 / -1; }
+
+        /* The Scene Container */
+        .scene-container {
+            position: relative; 
+            width: 100%; 
+            height: 450px; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            background: #222;
+            border: 2px solid #333;
+        }
+        
+        /* Background Layer */
+        .bg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        /* Character Layer */
+        .character-gif {
+            position: absolute;
+            bottom: 15%; /* Places animal on the grass */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            z-index: 10;
+        }
+
+        button {
+            padding: 12px 24px; background: #4CAF50; color: white;
+            border: none; border-radius: 8px; cursor: pointer; font-weight: bold;
+        }
+
+        textarea {
+            width: 100%; height: 80px; background: #000; color: #0f0; 
+            border-radius: 8px; padding: 10px; border: 1px solid #333;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <header>
+        <h2 style="margin:0;">🎙️ VoiceAnimate AI</h2>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </header>
+
+    <div class="grid">
+        <div class="card">
+            <h3>1. Upload Voice</h3>
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+                <input type="file" name="audio" accept=".wav,.mp3,.m4a" required>
+                <br><br>
+                <button type="submit">Convert to Animation</button>
+            </form>
+            {% if transcription %}
+                <p style="color: #00ff41; margin-top:10px;">✅ Audio Processed Successfully</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>2. AI Transcription</h3>
+            <textarea readonly>{% if transcription %}{{ transcription }}{% else %}Waiting for upload...{% endif %}</textarea>
+        </div>
+
+       <div class="card full-width">
+            <h3>3. Generated Scene</h3>
+    
+            <div class="scene-container" style="position: relative; width: 100%; height: 450px; overflow: hidden; border-radius: 12px; border: 2px solid #333;">
+        
+               {% if animations %}
+                     <img src="{{ url_for('static', filename='backgrounds/farm.png') }}" 
+                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;" 
+                    alt="Background Missing">
+                    {% for anim in animations %}
+                        <img src="{{ url_for('static', filename='animations/' + anim.gif) }}" 
+                            class="character-gif"
+                            style="position: absolute; bottom: 5%;transform: translateX(-50%); width: 500px; height: auto; z-index: 10; mix-blend-mode: multiply"
+                            onerror="this.style.display='none';">
+                    {% endfor %}
+                {% else %}
+                    <div style="position: absolute; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; z-index: 5; background: rgba(0,0,0,0.2);">
+                        <p style="color: #ccc; font-size: 1.2rem;">Upload audio to bring the scene to life!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

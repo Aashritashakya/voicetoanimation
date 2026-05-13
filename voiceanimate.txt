@@ -1,0 +1,1687 @@
+import os
+import pandas as pd
+import whisper
+import spacy
+
+from flask import Flask, render_template, redirect, url_for, request, flash
+from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+# ---------------- APP SETUP ----------------
+app = Flask(__name__)
+app.secret_key = "voiceanimate_secret"
+
+# ---------------- LOGIN SETUP ----------------
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = "login"
+
+users = {}
+
+class User(UserMixin):
+    def __init__(self, id, username, password):
+        self.id = id
+        self.username = username
+        self.password = password
+
+@login_manager.user_loader
+def load_user(user_id):
+    return users.get(user_id)
+
+# ---------------- FILE UPLOAD SETUP ----------------
+UPLOAD_FOLDER = "uploads"
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+
+# ---------------- LOAD MODELS ----------------
+print("Loading Whisper model...")
+whisper_model = whisper.load_model("base")
+
+print("Loading NLP model...")
+nlp = spacy.load("en_core_web_sm")
+
+# ---------------- DATASET ----------------
+csv_path = "data/animal_action_dataset.csv"
+
+if os.path.exists(csv_path) and os.path.getsize(csv_path) > 0:
+    dataset = pd.read_csv(csv_path)
+else:
+    print("CSV file is missing or empty!")
+    dataset = pd.DataFrame()
+
+# ---------------- NLP HELPERS ----------------
+ANIMAL_SYNONYMS = {
+    "dog": ["dog", "puppy"],
+    "cat": ["cat", "kitten"],
+    "goat": ["goat"],
+    "cow": ["cow", "cattle"],
+    "bird": ["bird"]
+}
+
+ACTION_SYNONYMS = {
+    "run": ["run", "running", "move"],
+    "sleep": ["sleep", "sleeping", "rest"],
+    "jump": ["jump", "jumping"],
+    "fly": ["fly", "flying"]
+}
+
+def preprocess_text(text):
+    corrections = {
+        "god": "goat",
+        "cot": "cat",
+        "bog": "dog",
+        "ship": "sheep"
+    }
+
+    text = text.lower()
+
+    for wrong, correct in corrections.items():
+        text = text.replace(wrong, correct)
+
+    doc = nlp(text)
+    lemmas = [token.lemma_ for token in doc if not token.is_stop]
+
+    return " ".join(lemmas)
+
+def detect_animal_action(text):
+    processed = preprocess_text(text)
+
+    animal = None
+    action = None
+
+    for a, synonyms in ANIMAL_SYNONYMS.items():
+        if any(word in processed for word in synonyms):
+            animal = a
+            break
+
+    for act, synonyms in ACTION_SYNONYMS.items():
+        if any(word in processed for word in synonyms):
+            action = act
+            break
+
+    return animal, action
+
+# ---------------- ROUTES ----------------
+@app.route("/")
+def index():
+    return redirect(url_for("login"))
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form["username"]
+        password = request.form["password"]
+
+        for user in users.values():
+            if user.username == username and check_password_hash(user.password, password):
+                login_user(user)
+                return redirect(url_for("dashboard"))
+
+        flash("Invalid credentials")
+    return render_template("login.html")
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        username = request.form["username"]
+        password = generate_password_hash(request.form["password"])
+
+        user_id = str(len(users) + 1)
+        users[user_id] = User(user_id, username, password)
+
+        flash("Registration successful!")
+        return redirect(url_for("login"))
+
+    return render_template("register.html")
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    return render_template("dashboard.html")
+
+@app.route("/upload", methods=["POST"])
+@login_required
+def upload_audio():
+    if "audio" not in request.files:
+        return "No file uploaded"
+
+    file = request.files["audio"]
+
+    if file.filename == "":
+        return "No selected file"
+
+    file_path = os.path.join(app.config["UPLOAD_FOLDER"], file.filename)
+    file.save(file_path)
+
+    # ---- WHISPER TRANSCRIPTION ----
+    result = whisper_model.transcribe(file_path)
+    raw_text = result["text"]
+
+    animal, action = detect_animal_action(raw_text)
+
+    animation = None
+    if animal and action:
+        animation = f"{animal}_{action}.gif"
+
+    return render_template(
+        "dashboard.html",
+        uploaded=True,
+        filename=file.filename,
+        transcription=raw_text,
+        animal=animal,
+        action=action,
+        animation=animation
+    )
+
+@app.route("/logout")
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for("login"))
+
+# ---------------- RUN ----------------
+if __name__ == "__main__":
+    app.run(debug=True)
+
+
+
+
+
+body {
+    background: #0d0d0d;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+}
+
+a {
+    color: #1e90ff;
+    text-decoration: none;
+}
+
+.container {
+    width: 400px;
+    margin: 120px auto;
+    background: #111;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(255,255,255,0.05);
+}
+
+h1, h2 {
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    background: #222;
+    border: none;
+    border-radius: 5px;
+    color: white;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #1e90ff;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.dashboard {
+    width: 60%;
+    margin: 40px auto;
+}
+
+.card {
+    background: #111;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+}
+
+.logout {
+    float: right;
+}
+import os
+import pandas as pd
+import whisper
+import spacy
+
+from flask import Flask, render_template, redirect, url_for, request, flash
+from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+# ---------------- APP SETUP ----------------
+app = Flask(__name__)
+app.secret_key = "voiceanimate_secret"
+
+# ---------------- LOGIN SETUP ----------------
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
+
+users = {}
+
+class User(UserMixin):
+    def __init__(self, id, username, password):
+        self.id = id
+        self.username = username
+        self.password = password
+
+@login_manager.user_loader
+def load_user(user_id):
+    return users.get(user_id)
+
+# ---------------- UPLOAD ----------------
+UPLOAD_FOLDER = "uploads"
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+
+# ---------------- MODELS ----------------
+print("Loading Whisper...")
+whisper_model = whisper.load_model("base")
+
+print("Loading spaCy...")
+nlp = spacy.load("en_core_web_sm")
+
+# ---------------- DATASET ----------------
+DATASET_PATH = "data/animal_action_dataset.csv"
+dataset = pd.read_csv(DATASET_PATH)
+dataset["entity"] = dataset["entity"].str.lower()
+dataset["action"] = dataset["action"].str.lower()
+
+# ---------------- NLP ----------------
+def extract_entity_action(text):
+    text = text.lower()
+    doc = nlp(text)
+    tokens = [t.lemma_ for t in doc if not t.is_stop]
+
+    for _, row in dataset.iterrows():
+        if row["entity"] in tokens and row["action"] in tokens:
+            return row["entity"], row["action"]
+
+    for ent in dataset["entity"].unique():
+        if ent in tokens:
+            return ent, "idle"
+
+    return None, None
+
+# ---------------- ROUTES ----------------
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        for user in users.values():
+            if user.username == request.form["username"] and \
+               check_password_hash(user.password, request.form["password"]):
+                login_user(user)
+                return redirect(url_for("dashboard"))
+        flash("Invalid credentials")
+    return render_template("login.html")
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        uid = str(len(users) + 1)
+        users[uid] = User(
+            uid,
+            request.form["username"],
+            generate_password_hash(request.form["password"])
+        )
+        flash("Registered successfully")
+        return redirect(url_for("login"))
+    return render_template("register.html")
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    return render_template("dashboard.html")
+
+@app.route("/upload", methods=["POST"])
+@login_required
+def upload():
+    audio = request.files["audio"]
+    path = os.path.join(app.config["UPLOAD_FOLDER"], audio.filename)
+    audio.save(path)
+
+    result = whisper_model.transcribe(path)
+    transcription = result["text"]
+
+    entity, action = extract_entity_action(transcription)
+
+    animations = []
+    if entity:
+        animations.append({
+            "entity": entity,
+            "action": action,
+            "gif": f"{entity}_{action}.gif"
+        })
+
+    return render_template(
+        "dashboard.html",
+        transcription=transcription,
+        animations=animations
+    )
+
+@app.route("/logout")
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for("login"))
+
+# ---------------- RUN ----------------
+if __name__ == "__main__":
+    app.run(debug=True)
+app.py
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - VoiceAnimate AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard">
+    <h2>🎤 VoiceAnimate AI
+        <a href="/logout" class="logout">Logout</a>
+    </h2>
+
+    <!-- Upload Card -->
+    <div class="card">
+        <h3>AI Voice to Animation Converter</h3>
+
+        <form action="/upload" method="POST" enctype="multipart/form-data">
+            <input type="file" name="audio" accept=".wav,.mp3,.m4a" required>
+            <br><br>
+            <button type="submit">Upload & Generate</button>
+        </form>
+
+        {% if transcription %}
+            <p style="color: lightgreen;">✅ Audio processed successfully</p>
+        {% endif %}
+    </div>
+
+    <!-- Transcription Card -->
+    <div class="card">
+        <h3>Voice Transcription</h3>
+
+        <textarea style="width:100%; height:80px; background:#222; color:white;" readonly>
+{% if transcription %}
+{{ transcription }}
+{% else %}
+Transcription will appear here after upload...
+{% endif %}
+        </textarea>
+    </div>
+
+    <!-- Animation Scene -->
+    <div class="card">
+        <h3>Generated Animation Scene</h3>
+
+        {% if animations and animations|length > 0 %}
+            <div class="scene">
+                <img src="{{ url_for('static', filename='backgrounds/farm.png') }}"
+                     class="background">
+
+                {% for anim in animations %}
+                    <img src="{{ url_for('static', filename='animations/' + anim.gif) }}"
+                         class="sprite {{ anim.entity }}">
+                {% endfor %}
+            </div>
+
+            <p style="color: lightgreen;">✅ Scene generated successfully</p>
+        {% else %}
+            <p>No matching animations found.</p>
+        {% endif %}
+    </div>
+
+    <!-- History -->
+    <div class="card">
+        <h3>Recent Conversions</h3>
+        <p>Feature coming soon.</p>
+    </div>
+</div>
+
+</body>
+</html>
+dashboard
+{
+  "animals": {
+    "cow": "sprites/cow",
+    "dog": "sprites/dog",
+    "cat": "sprites/cat",
+    "monkey": "sprites/monkey",
+    "bird": "sprites/bird",
+    "elephant": "sprites/elephant",
+    "lion": "sprites/lion",
+    "tiger": "sprites/tiger",
+    "horse": "sprites/horse",
+    "rabbit": "sprites/rabbit"
+  },
+  "actions": {
+    "eat": "sprites/*_eat_spritesheet.png",
+    "jump": "sprites/*_jump_spritesheet.png",
+    "run": "sprites/*_run_spritesheet.png",
+    "sleep": "sprites/*_sleep_spritesheet.png",
+    "chirp": "sprites/*_chirp_spritesheet.png",
+    "fly": "sprites/*_fly_spritesheet.png",
+    "swim": "sprites/*_swim_spritesheet.png",
+    "walk": "sprites/*_walk_spritesheet.png",
+    "roar": "sprites/*_roar_spritesheet.png",
+    "bite": "sprites/*_bite_spritesheet.png"
+  },
+  "animations": {
+    "cow": {
+      "eat": {
+        "sprite_sheet": "sprites/cow_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/cow_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/cow_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/cow_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/cow_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/cow_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/cow_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/cow_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/cow_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/cow_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "dog": {
+      "eat": {
+        "sprite_sheet": "sprites/dog_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/dog_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/dog_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/dog_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/dog_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/dog_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/dog_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/dog_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/dog_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/dog_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "cat": {
+      "eat": {
+        "sprite_sheet": "sprites/cat_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/cat_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/cat_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/cat_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/cat_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/cat_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/cat_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/cat_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/cat_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/cat_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "monkey": {
+      "eat": {
+        "sprite_sheet": "sprites/monkey_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/monkey_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/monkey_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/monkey_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/monkey_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/monkey_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/monkey_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/monkey_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/monkey_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/monkey_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "bird": {
+      "eat": {
+        "sprite_sheet": "sprites/bird_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/bird_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/bird_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/bird_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/bird_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/bird_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/bird_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/bird_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/bird_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/bird_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "elephant": {
+      "eat": {
+        "sprite_sheet": "sprites/elephant_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/elephant_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/elephant_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/elephant_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/elephant_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/elephant_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/elephant_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/elephant_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/elephant_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/elephant_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "lion": {
+      "eat": {
+        "sprite_sheet": "sprites/lion_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/lion_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/lion_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/lion_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/lion_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/lion_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/lion_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/lion_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/lion_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/lion_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "tiger": {
+      "eat": {
+        "sprite_sheet": "sprites/tiger_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/tiger_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/tiger_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/tiger_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/tiger_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/tiger_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/tiger_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/tiger_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/tiger_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/tiger_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "horse": {
+      "eat": {
+        "sprite_sheet": "sprites/horse_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/horse_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/horse_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/horse_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/horse_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/horse_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/horse_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/horse_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/horse_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/horse_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "rabbit": {
+      "eat": {
+        "sprite_sheet": "sprites/rabbit_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/rabbit_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/rabbit_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/rabbit_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/rabbit_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/rabbit_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/rabbit_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/rabbit_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/rabbit_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/rabbit_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    }
+  }
+}action_mapping.json
+import matplotlib.pyplot as plt
+import matplotlib.animation as animation
+import numpy as np
+import os
+from PIL import Image, ImageDraw
+import io
+import base64
+from datetime import datetime
+import uuid
+
+# Use non-interactive backend
+import matplotlib
+matplotlib.use('Agg')
+
+# Create output directory
+OUTPUT_DIR = "static/generated"
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+# Animal colors and properties
+ANIMAL_CONFIG = {
+    "cow": {"color": "#8B4513", "size": 1.0, "height": 2.5},
+    "dog": {"color": "#A0522D", "size": 0.8, "height": 2.0},
+    "cat": {"color": "#FF8C00", "size": 0.7, "height": 1.8},
+    "bird": {"color": "#1E90FF", "size": 0.5, "height": 1.5},
+    "monkey": {"color": "#8B4513", "size": 0.9, "height": 2.2},
+    "elephant": {"color": "#708090", "size": 1.5, "height": 3.0},
+    "lion": {"color": "#DAA520", "size": 1.2, "height": 2.8},
+    "horse": {"color": "#8B4513", "size": 1.3, "height": 3.0},
+    "rabbit": {"color": "#FFFFFF", "size": 0.6, "height": 1.7},
+    "goat": {"color": "#F5F5DC", "size": 0.9, "height": 2.0}
+}
+
+def create_scene_background(ax):
+    """Create a scene background"""
+    # Sky
+    ax.set_facecolor('#87CEEB')
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 6)
+    ax.axis('off')
+    
+    # Ground
+    ground = plt.Rectangle((0, 0), 10, 1.5, color='#90EE90', alpha=0.8)
+    ax.add_patch(ground)
+    
+    # Sun
+    sun = plt.Circle((8, 5), 0.5, color='#FFD700')
+    ax.add_patch(sun)
+    
+    # Clouds
+    for i in range(3):
+        x = 1 + i * 3
+        y = 4.5 + 0.2 * (-1)**i
+        cloud = plt.Circle((x, y), 0.3, color='white', alpha=0.8)
+        ax.add_patch(cloud)
+        plt.Circle((x+0.2, y-0.1), 0.25, color='white', alpha=0.8)
+        plt.Circle((x-0.2, y-0.1), 0.25, color='white', alpha=0.8)
+
+def create_animal(ax, animal_type, x, y, frame, action):
+    """Create animal shape based on type and action"""
+    config = ANIMAL_CONFIG.get(animal_type, ANIMAL_CONFIG["dog"])
+    color = config["color"]
+    size = config["size"]
+    height = config["height"]
+    
+    if animal_type == "cow":
+        # Cow body
+        body = plt.Rectangle((x-0.8*size, y), 1.6*size, 1*size, color=color)
+        ax.add_patch(body)
+        
+        # Cow head
+        head = plt.Circle((x-1.2*size, y+0.5*size), 0.4*size, color=color)
+        ax.add_patch(head)
+        
+        # Spots
+        for spot_x, spot_y in [(x-0.4, y+0.3), (x+0.2, y+0.1), (x-0.1, y+0.6)]:
+            spot = plt.Circle((spot_x*size, spot_y*size), 0.15*size, color='white')
+            ax.add_patch(spot)
+        
+        # Eating animation
+        if action == "eat":
+            mouth_y = y + 0.3*size - 0.1 * np.sin(frame * 2)
+            mouth = plt.Rectangle((x-1.6*size, mouth_y), 0.3*size, 0.1*size, color='pink')
+            ax.add_patch(mouth)
+    
+    elif animal_type == "bird":
+        # Bird body
+        body = plt.Circle((x, y+0.3*size), 0.3*size, color=color)
+        ax.add_patch(body)
+        
+        # Wings (flapping)
+        wing_y_offset = 0.2 * np.sin(frame * 3)
+        wing = plt.Circle((x, y+0.3*size + wing_y_offset), 0.4*size, 
+                         color=color, alpha=0.6)
+        ax.add_patch(wing)
+        
+        # Beak
+        beak = plt.Polygon([(x+0.3*size, y+0.3*size), 
+                           (x+0.6*size, y+0.3*size),
+                           (x+0.3*size, y+0.5*size)], color='orange')
+        ax.add_patch(beak)
+    
+    else:
+        # Generic animal (ellipse body)
+        body = plt.Rectangle((x-0.7*size, y), 1.4*size, 0.8*size, color=color)
+        ax.add_patch(body)
+        
+        # Head
+        head = plt.Circle((x-0.9*size, y+0.4*size), 0.3*size, color=color)
+        ax.add_patch(head)
+        
+        # Action-specific animations
+        if action == "jump":
+            jump_height = 0.5 * np.sin(frame * np.pi)
+            body.set_y(y + jump_height)
+            head.center = (x-0.9*size, y+0.4*size + jump_height)
+        
+        elif action == "run":
+            run_offset = 0.3 * np.sin(frame * 4)
+            body.set_x(x-0.7*size + run_offset)
+            head.center = (x-0.9*size + run_offset, y+0.4*size)
+    
+    # Eyes (common to all)
+    eye1 = plt.Circle((x-1.0*size, y+0.5*size), 0.08*size, color='white')
+    eye2 = plt.Circle((x-0.8*size, y+0.5*size), 0.08*size, color='white')
+    pupil1 = plt.Circle((x-1.0*size, y+0.5*size), 0.03*size, color='black')
+    pupil2 = plt.Circle((x-0.8*size, y+0.5*size), 0.03*size, color='black')
+    
+    ax.add_patch(eye1)
+    ax.add_patch(eye2)
+    ax.add_patch(pupil1)
+    ax.add_patch(pupil2)
+
+def generate_animation(entity, action):
+    """Generate animation GIF for entity and action"""
+    fig, ax = plt.subplots(figsize=(8, 6))
+    
+    # Animation properties based on action
+    frames = {
+        "eat": 20,
+        "jump": 15,
+        "run": 25,
+        "sleep": 30,
+        "fly": 20,
+        "chirp": 15,
+        "bark": 10,
+        "meow": 10,
+        "roar": 12,
+        "walk": 25,
+        "swim": 20,
+        "climb": 20
+    }.get(action, 20)
+    
+    interval = {
+        "eat": 200,
+        "jump": 150,
+        "run": 100,
+        "sleep": 300,
+        "fly": 150
+    }.get(action, 150)
+    
+    def animate(frame):
+        ax.clear()
+        create_scene_background(ax)
+        
+        # Add action text
+        ax.text(5, 5.5, f"{entity.title()} is {action}ing", 
+                fontsize=16, ha='center', color='darkblue')
+        
+        # Create animal
+        animal_x = 5 + 1.5 * np.sin(frame * 0.2)  # Slight horizontal movement
+        animal_y = 2.0
+        create_animal(ax, entity, animal_x, animal_y, frame, action)
+        
+        return ax.patches
+    
+    # Create animation
+    anim = animation.FuncAnimation(
+        fig, animate, frames=frames, 
+        interval=interval, blit=False, repeat=True
+    )
+    
+    # Save as GIF
+    gif_filename = f"{entity}_{action}_{uuid.uuid4().hex[:8]}.gif"
+    gif_path = os.path.join(OUTPUT_DIR, gif_filename)
+    
+    try:
+        anim.save(gif_path, writer='pillow', fps=10)
+        plt.close(fig)
+        print(f"✅ Animation saved: {gif_path}")
+        return gif_path
+    except Exception as e:
+        print(f"❌ Error saving animation: {e}")
+        plt.close(fig)
+        return None
+
+def play_animation(entity, action):
+    """Main function to generate and return animation path"""
+    # Normalize inputs
+    entity = entity.lower().strip()
+    action = action.lower().strip()
+    
+    print(f"🎬 Generating animation: {entity} {action}")
+    
+    # Generate the animation
+    gif_path = generate_animation(entity, action)
+    
+    if gif_path and os.path.exists(gif_path):
+        return gif_path
+    else:
+        # Return a default/error animation
+        default_path = os.path.join(OUTPUT_DIR, "default_animation.gif")
+        if not os.path.exists(default_path):
+            # Create a simple default animation
+            fig, ax = plt.subplots(figsize=(8, 6))
+            ax.set_facecolor('#87CEEB')
+            ax.set_xlim(0, 10)
+            ax.set_ylim(0, 6)
+            ax.axis('off')
+            ax.text(5, 3, f"No animation for\n{entity} {action}", 
+                   fontsize=20, ha='center', color='red')
+            
+            # Save default
+            anim = animation.FuncAnimation(fig, lambda x: x, frames=1, interval=1000)
+            anim.save(default_path, writer='pillow', fps=1)
+            plt.close(fig)
+        
+        return default_path
+
+# Test function
+if __name__ == "__main__":
+    # Test with some examples
+    test_cases = [
+        ("cow", "eat"),
+        ("dog", "run"),
+        ("bird", "fly"),
+        ("cat", "jump")
+    ]
+    
+    for entity, action in test_cases:
+        path = play_animation(entity, action)
+        print(f"Generated: {path}")  animation_engine
+
+
+
+
+
+\chapter{ METHODOLOGY}
+This chapter outlines the methodology adopted for the development of a Voice-to-Animation Generator. The system is designed to automatically convert a natural voice narrative into a fully animated video with synchronized audio and  character movements. The methodology follows a modular pipeline from voice acquisition to final video rendering.The methodology is organized into sequential phases, each addressing a specific functional component. The entire workflow is built upon the principles of modular AI integration, where each module performs a distinct role, and all modules communicate through well-defined data structures.
+ \section{System Workflow Overview}
+The proposed system is composed of six main stages:
+\begin{itemize}
+\item Voice Input and Transcription
+\item Natural Language Processing and Scene Extraction
+\item Scene Graph Construction
+\item Animation  and Environment Generation
+\item Audio Handling and Synthesis
+\item Video Rendering and Output Composition
+\end{itemize}
+\subsection {Speech-to-Text Conversion}
+\subsubsection{Tool/Model Used}
+\begin{itemize}
+    \item \textbf{Model:} Whisper by OpenAI
+    \item \textbf{Algorithm:} Pre-trained Transformer-based Automatic Speech Recognition (ASR)
+\end{itemize}
+
+\subsubsection{Description}
+In the first phase of the project, user voice input is captured and converted into text using Whisper, an open-source speech recognition model developed by OpenAI. Whisper is based on the Transformer architecture, which is known for handling sequence-to-sequence learning tasks with high accuracy. The model is pre-trained on a large, multilingual dataset, enabling it to perform well in noisy environments and with various accents and age groups, including children.
+
+\subsubsection{Justification for Selection}
+\begin{itemize}
+    \item \textbf{No Dataset Required:} Whisper is already trained on 680,000 hours of multilingual and multitask supervised data collected from the web. This eliminates the need to collect and preprocess custom training data for our use case.
+    
+    \item \textbf{Easy Python Integration:} Whisper can be integrated into our system using the Python library \texttt{openai-whisper}.
+    
+    \item \textbf{High Accuracy and Robustness:} It provides accurate transcription even in low-quality audio, making it suitable for real-world applications like children’s voice-based input.
+    
+    \item \textbf{Offline Capabilities:} Whisper runs locally, ensuring privacy and data protection as no external API calls are necessary.
+\end{itemize}
+
+\subsubsection{Implementation Details}
+\begin{enumerate}
+    \item Voice is recorded using Python libraries such as \texttt{pyaudio} or \texttt{speech\_recognition}.
+    \item The recorded \texttt{.wav} or \texttt{.mp3} audio file is passed to the Whisper model.
+    \item Whisper processes the audio and outputs the corresponding textual transcription.
+    \item This text serves as the input for the next module (e.g., Natural Language Processing or animation).
+\end{enumerate}
+
+
+\subsection{NLP – Entity and Action Extraction}
+Natural Language Processing (NLP) techniques enable machines to understand and extract meaningful information from human language. One key task in NLP is Entity and Action Extraction, which involves identifying important elements such as entities (people, places, organizations, etc.) and actions (verbs or events) within sentences.
+\subsubsection{Tools Used}
+Two popular tools for entity and action extraction are:
+\begin{itemize}
+    \item \textbf{spaCy}: An open-source NLP library with efficient pre-trained models for various languages. It combines rule-based and neural network approaches.
+    \item \textbf{HuggingFace Transformers}: A library offering state-of-the-art transformer-based models like BERT, which excel in contextual understanding of language.
+\end{itemize}
+
+\subsubsection{Key Steps in Entity and Action Extraction}
+
+\paragraph{Named Entity Recognition (NER):} This step involves identifying and classifying named entities in text into predefined categories such as persons, organizations, locations, dates, etc. For example, in the sentence \textit{"Elon Musk founded Tesla,"} NER would recognize ``Elon Musk'' as a person and ``Tesla'' as an organization. NER essentially answers the ``who'' and ``what'' questions within the text.
+
+\paragraph{Dependency Parsing:} Dependency parsing analyzes the grammatical structure of a sentence by identifying relationships between ``head'' words and words that modify them. It helps in extracting subject-verb-object relations, which are crucial for understanding actions and their participants. For instance, in the sentence \textit{"The cow eats grass,"} dependency parsing identifies ``cow'' as the subject, ``eats'' as the verb (action), and ``grass'' as the object. This step helps identify what action is being performed and who is performing it.
+
+\subsubsection{Algorithms}
+
+\paragraph{spaCy's Pipeline:} 
+\begin{itemize}
+    \item Uses a combination of rule-based matching and neural network models.
+    \item The rule-based system helps in pattern matching specific entity types.
+    \item The neural network model, trained on large annotated datasets, improves accuracy by learning language context.
+    \item This hybrid approach offers efficient and reliable extraction of entities and syntactic dependencies.
+\end{itemize}
+\paragraph{Transformer Models (e.g., BERT):}
+\begin{itemize}
+    \item Transformers are deep learning models that use self-attention mechanisms to capture the context of each word relative to all others in a sentence.
+    \item BERT (Bidirectional Encoder Representations from Transformers) is a pre-trained transformer model that understands words in context, improving extraction of entities and relationships.
+    \item Using transformers allows for deeper contextual analysis, making the extraction process more accurate, especially for ambiguous or complex sentences.
+\end{itemize}
+\subsubsection{Datasets for Training and Evaluation (Optional)}
+
+Although pre-trained models are readily available, sometimes fine-tuning or evaluation requires domain-specific datasets:
+\begin{itemize}
+    \item \textbf{CoNLL-2003 Dataset}: A benchmark dataset widely used for Named Entity Recognition tasks. It contains sentences labeled with entities such as persons, locations, organizations, and miscellaneous names.
+    \item \textbf{Universal Dependencies (UD)}: A multilingual dataset annotated for syntactic structure, used for training and evaluating dependency parsers.
+\end{itemize}
+
+\subsubsection{Using Pre-trained Pipelines}
+
+In many practical scenarios, it is not necessary to train models from scratch. Both spaCy and HuggingFace offer pre-trained pipelines/models that perform entity and action extraction with good accuracy. This allows developers and researchers to apply extraction directly on new text data without the need for labeled training data.
+
+\subsection{Action Mapping Algorithm}
+The Action Mapping Algorithm is a critical step in converting the extracted natural language actions into corresponding animation motions. The main goal of this algorithm is to map the verbs or action words identified in the text (such as "eat," "jump," or "run") to predefined animation sequences that visually represent these actions.
+\subsubsection{Goal}
+To accurately interpret the extracted action from a sentence and associate it with the correct animation motion. This allows a system to transform textual descriptions of actions into animated behaviors that can be rendered or displayed.
+
+\subsubsection{Approaches to Action Mapping}
+
+There are two primary approaches to achieve this mapping:
+
+\paragraph{1. Rule-Based Mapping}  
+This is a straightforward method where each action verb extracted from the text is matched with a corresponding animation motion based on a predefined dictionary or lookup table. The dictionary contains pairs of action words and their corresponding animation labels, for example, mapping the word ``eat'' to an ``eating\_motion'' animation. When an action is extracted from the input sentence, the algorithm looks up the dictionary and returns the appropriate animation.
+
+\textbf{Advantages:}
+\begin{itemize}
+    \item Simple to implement and computationally efficient.
+    \item Works well when the list of action words and animations is limited and well-defined.
+\end{itemize}
+
+\textbf{Limitations:}
+\begin{itemize}
+    \item Cannot handle unseen or ambiguous action words.
+    \item Requires manual updating to include new actions or synonyms.
+\end{itemize}
+
+\paragraph{2. Transformer-Based Mapping (Optional Advanced Method)}  
+This approach uses modern deep learning techniques, particularly transformer models, to better understand the context and semantics of the extracted actions. Instead of exact keyword matching, it computes sentence or phrase embeddings (numerical vector representations that capture semantic meaning). These embeddings are then compared with embeddings of known action classes to find the closest match, effectively handling synonyms and variations in wording.
+
+For example, the algorithm can match ``sprinting'' to ``run'' based on semantic similarity, even if the exact word is not in the dictionary.
+
+\textbf{Advantages:}
+\begin{itemize}
+    \item More flexible and capable of generalizing to new or complex action phrases.
+    \item Handles ambiguity and variations in language better than rule-based methods.
+\end{itemize}
+
+\textbf{Limitations:}
+\begin{itemize}
+    \item Requires more computational resources.
+    \item Needs a training or fine-tuning dataset to learn meaningful embeddings for action classes.
+\end{itemize}
+
+\subsubsection{Action Mapping Algorithm Steps (Generalized)}
+
+\begin{enumerate}
+    \item \textbf{Input:} Receive extracted actions (verbs) from the NLP entity and action extraction step.
+    \item \textbf{Preprocessing:} Normalize the action words (e.g., convert to lowercase, remove punctuation) to standardize input.
+    \item \textbf{Mapping:}
+    \begin{itemize}
+        \item For rule-based: Look up the action in the predefined dictionary. If a match is found, output the corresponding animation label.
+        \item For transformer-based: Generate embeddings for the input action phrase and compare them to embeddings of known action classes. Select the closest matching class.
+    \end{itemize}
+    \item \textbf{Output:} Return the animation motion label that corresponds to the input action.
+    \item \textbf{Fallback:} If no match is found, either return a default animation or request manual input for unknown actions.
+\end{enumerate}
+
+\subsubsection{Dataset for Training and Evaluation}
+
+To develop and evaluate the mapping algorithm, a small custom dataset can be created. This dataset consists of sample sentences labeled with subject, action, and object, for example:
+
+\begin{quote}
+Sentence: ``Cow eats grass''
+
+Labels: \{subject: cow, action: eat, object: grass\}
+\end{quote}
+
+The dataset serves to train or test the transformer-based mapping or to verify the completeness of the rule-based dictionary. Even a small dataset (around 20 labeled sentences) can be useful for prototyping and improving the system iteratively.
+
+\subsection{Animation Rendering}
+Animation rendering is the process of visually representing the mapped actions and entities as motion or changes on the screen. After successfully extracting entities and actions from text and mapping these actions to specific animation motions, the next step is to render these animations so that users can see the corresponding visual output.
+\subsubsection{Tools and Platforms for Animation Rendering}
+
+While professional animation tools like Unity, Blender, or open-source software like OpenToonz provide powerful capabilities for creating complex 3D or 2D animations, these may not always align with project constraints, especially when limited to Python environments.
+
+Since the project relies solely on Python, there are several libraries available for creating animations, especially for 2D visuals:
+
+\paragraph{pygame}
+\begin{itemize}
+    \item A popular Python library designed for game development.
+    \item Supports rendering of 2D sprites and simple animations.
+    \item Allows control over sprite movements, collisions, and user interactions.
+    \item Suitable for creating basic motion animations where characters or objects perform the extracted actions.
+\end{itemize}
+
+\paragraph{manim}
+\begin{itemize}
+    \item A Python library primarily used for creating scripted mathematical animations.
+    \item Supports high-level animation scripting, useful for educational or explanatory visuals.
+    \item While less interactive than pygame, \texttt{manim} can animate transformations and movements in a programmable way.
+\end{itemize}
+
+\paragraph{matplotlib.animation}
+\begin{itemize}
+    \item A module in the popular plotting library Matplotlib.
+    \item Suitable for very simple animations, such as animating plots or shapes.
+    \item Limited in terms of sprite handling and complex motions, but useful for visualizing simple time-based changes.
+\end{itemize}
+
+\subsubsection{Animation Rendering Workflow}
+
+\begin{enumerate}
+    \item \textbf{Input Data:} The rendering module takes as input the extracted entities and their mapped action labels. \\
+    Example: The entity ``cow'' with action ``eat'' mapped to an ``eating\_motion''.
+    
+    \item \textbf{Sprite Selection:} Each entity is associated with a 2D sprite or image representing it (e.g., a cow image). Each action is linked with a set of frames or a sequence representing the corresponding motion (e.g., an animation showing the cow chewing).
+    
+    \item \textbf{Animation Execution:} Using the chosen Python library (e.g., \texttt{pygame}), the sprite is displayed on the screen. The animation sequence corresponding to the mapped action is played. The sprite’s position, orientation, or state can be updated frame-by-frame to simulate motion.
+    
+    \item \textbf{Interaction and Timing:} Animations can be timed or triggered based on input events or the narrative sequence. Basic user controls can be added to start, stop, or loop the animation.
+\end{enumerate}
+
+\subsubsection{Benefits of Python-Based Animation Rendering}
+
+\begin{itemize}
+    \item \textbf{Accessibility:} Python libraries are easy to set up and use, making them suitable for prototype development.
+    \item \textbf{Integration:} Seamlessly integrates with the NLP pipeline, allowing direct input of extracted actions for animation.
+    \item \textbf{Customization:} Developers can customize sprites, animation speed, and interactivity with simple Python code.
+\end{itemize}
+
+\subsubsection{Limitations}
+
+\begin{itemize}
+    \item Python libraries like \texttt{pygame} and \texttt{matplotlib} are generally designed for 2D and relatively simple animations.
+    \item More advanced 3D rendering or complex character rigs require dedicated software like Unity or Blender.
+    \item Performance and visual fidelity might be limited compared to professional animation tools.
+\end{itemize}
+
+\subsection{Gesture/Action Dataset}
+In order to animate the extracted actions accurately, it is essential to have a well-defined Gesture or Action Dataset. This dataset serves as the foundational reference that links action labels (such as "run" or "eat") with their corresponding animation motions or visual representations.
+\textbf{Purpose of the Gesture/Action Dataset}
+\begin{itemize}
+    \item To provide a clear, standardized set of motions that the system can use to represent different actions.
+    \item To enable consistent and accurate mapping between text-extracted actions and their animated counterparts.
+    \item To facilitate modularity and scalability by allowing easy addition or modification of actions.
+\end{itemize}
+
+\textbf{Steps to Build the Gesture/Action Dataset}
+\begin{enumerate}
+    \item \textbf{Define Basic Motions:}
+    \begin{itemize}
+        \item Identify and list out a core set of basic human or animal motions relevant to the project.
+        \item Example actions include:
+        \begin{itemize}
+            \item run, eat, sleep, jump, talk, nod, walk, sit, stand, wave
+        \end{itemize}
+        \item Aim for about 20 motions to cover the common actions your system will need to animate.
+    \end{itemize}
+
+    \item \textbf{Represent Each Motion:}
+    \begin{itemize}
+        \item Each motion can be represented in two main ways:
+        \begin{itemize}
+            \item \textbf{Motion Files:} Pre-created animation clips (e.g., GIFs, sprite sheets, video clips).
+            \item \textbf{Functions or Scripts:} Programmatic control of sprite animation (e.g., frame-by-frame control using Python).
+        \end{itemize}
+        \item Motions can be stored as frame sequences or animation functions depending on the setup.
+    \end{itemize}
+
+    \item \textbf{Organize the Dataset as a Mapping Structure:}
+    \begin{itemize}
+        \item Use a Python dictionary or JSON file to map action labels to their corresponding motions.
+        \item \textbf{Example structure:}
+        \begin{center}
+            \begin{tabular}{|c|c|}
+                \hline
+                \textbf{Action Label} & \textbf{Motion Representation} \\
+                \hline
+                run & run\_animation\_clip \\
+                eat & eat\_animation\_function \\
+                jump & jump\_sprite\_sequence \\
+                \hline
+            \end{tabular}
+        \end{center}
+    \end{itemize}
+
+    \item \textbf{Implementation Details:}
+    \begin{itemize}
+        \item \textbf{Python Dictionary:} Store mappings directly in code for fast access.
+        \item \textbf{JSON File:} Store externally for modularity and easy updates.
+    \end{itemize}
+
+    \item \textbf{Creating or Collecting Motion Data:}
+    \begin{itemize}
+        \item Gather animation clips or define scripted functions for each motion.
+        \item Ensure consistency in visual style, frame rate, and scale.
+    \end{itemize}
+
+    \item \textbf{Testing and Validation:}
+    \begin{itemize}
+        \item Test that each motion clearly represents the intended action.
+        \item Verify smooth transitions if animating action sequences.
+    \end{itemize}
+\end{enumerate}
+
+\textbf{Benefits of a Gesture/Action Dataset}
+\begin{itemize}
+    \item Provides a structured way to connect language-based action extraction to visual animation.
+    \item Enhances flexibility and scalability of the animation system.
+    \item Enables efficient runtime lookup and playback of motions.
+\end{itemize}
+\subsection{Audio Handling & Synthesis}
+To enhance the realism and engagement of the animated output, the system incorporates an audio handling and synthesis module. The primary goal of this module is to either use the user’s original voice or generate synthetic speech from the text extracted from input sentences.
+\subsubsection{Two Approaches Considered}
+
+\textbf{1. Text-to-Speech (TTS) Conversion} \\
+If the user input is provided in text form, the system uses Text-to-Speech (TTS) technology to generate a corresponding audio file that simulates human speech. Two tools were considered:
+
+\begin{itemize}
+    \item \textbf{gTTS (Google Text-to-Speech)}: A lightweight and easy-to-use API for generating natural-sounding speech online.
+    \item \textbf{pyttsx3}: An offline TTS engine that does not require internet connectivity, suitable for applications where offline functionality is preferred.
+\end{itemize}
+
+\textbf{2. Using Original Voice Input} \\
+If the user provides a voice recording (e.g., spoken input), the system captures and processes it. To ensure high-quality output:
+
+\begin{itemize}
+    \item The audio is first cleaned using basic preprocessing (e.g., noise reduction).
+    \item Then, it is synchronized with the animation using tools such as \textbf{MoviePy} or \textbf{Pydub}. These libraries help in aligning the timing of the voice with the animated visuals so that the spoken content matches the displayed actions.
+\end{itemize}
+
+\textbf{Integration with Animation} \\
+Once the audio is ready—either synthesized from text or captured from the user's voice—it is merged with the animation output. This results in a combined video clip that includes both visual motion and synchronized speech.
+
+\textbf{This approach ensures:}
+\begin{itemize}
+    \item Better user engagement, as both visual and auditory elements are aligned.
+    \item Flexibility in input: the system supports both typed and spoken input.
+    \item Scalability for future enhancements, such as lip-sync or emotional tone modulation.
+\end{itemize}
+
+\textbf{Summary}
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Input Type} & \textbf{Audio Method} & \textbf{Tool Used} & \textbf{Output} \\ \hline
+Text & Text-to-Speech & gTTS / pyttsx3 & Generated speech audio \\ \hline
+Voice & Original Voice & Pydub / MoviePy & Cleaned \& synced voice \\ \hline
+\end{tabular}
+\caption{Audio Generation and Integration Approaches}
+\end{table}
+
+
+
+
+
+                <img src="{{ url_for('static', filename='backgrounds/farm.png') }}" 
+                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;" 
+                    alt="Background Missing">
+; mix-blend-mode: multiply
+
+
+
+
+

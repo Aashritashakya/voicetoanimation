@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceAnimate AI - Welcome</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: white;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 50px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        p { font-size: 1rem; margin-bottom: 30px; opacity: 0.9; line-height: 1.5; }
+        .btn-group { display: flex; flex-direction: column; gap: 15px; }
+        .btn {
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .btn-login { background: #4CAF50; color: white; }
+        .btn-login:hover { background: #45a049; transform: translateY(-2px); }
+        .btn-reg { background: rgba(255,255,255,0.2); color: white; border: 1px solid white; }
+        .btn-reg:hover { background: rgba(255,255,255,0.3); }
+        .footer { margin-top: 30px; font-size: 12px; opacity: 0.6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 VoiceAnimate</h1>
+        <p>Turn your voice into magical animated scenes for kids instantly.</p>
+        
+        <div class="btn-group">
+            <a href="/login" class="btn btn-login">Sign In</a>
+            <a href="/register" class="btn btn-reg">Create Account</a>
+        </div>
+
+        <div class="footer">© 2025 VoiceAnimate AI • Powered by AI</div>
+    </div>
+</body>
+</html>

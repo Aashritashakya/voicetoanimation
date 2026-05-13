@@ -1,0 +1,186 @@
+{
+  "entity_specific": {
+    "rabbit": {
+      "hop": { "animation_type": "bunny_hop", "frames": 10 },
+      "jump": { "animation_type": "bunny_hop", "frames": 10 },
+      "idle": { "animation_type": "bunny_idle", "frames": 1 }
+    },
+    "bunny": {
+      "hop": { "animation_type": "bunny_hop", "frames": 10 },
+      "idle": { "animation_type": "bunny_idle", "frames": 1 }
+    },
+    "bear": {
+      "run": { "animation_type": "bear_running", "frames": 12 },
+      "running": { "animation_type": "bear_running", "frames": 12 },
+      "idle": { "animation_type": "bear_idle", "frames": 1 }
+    },
+    "dog": {
+      "run": { "animation_type": "dog_run", "frames": 15 },
+      "walk": { "animation_type": "dog_walking", "frames": 15 },
+      "idle": { "animation_type": "dog_idle", "frames": 1 }
+    },
+    "bird": {
+      "fly": { "animation_type": "bird_flying", "frames": 12 },
+      "chirp": { "animation_type": "bird_chirping (1)", "frames": 12 }
+    },
+    "lion": {
+      "roar": { "animation_type": "lion_roaring", "width": "450px" },
+      "roaring": { "animation_type": "lion_roaring", "width": "450px" },
+      "walk": { "animation_type": "lion_walking", "frames": 15 },
+      "idle": { "animation_type": "lion_idle", "frames": 1 }
+    },
+    "cat": {
+      "pounce": { "animation_type": "cat_pouncing", "frames": 10 },
+      "meow": { "animation_type": "cat_meowing", "frames": 8 },
+      "idle": { "animation_type": "cat_idle", "frames": 1 }
+    },
+    "fish": {
+      "swim": { "animation_type": "fish_swimming", "frames": 12 },
+      "idle": { "animation_type": "fish_idle", "frames": 1 }
+    },
+    "elephant": {
+      "trumpet": { "animation_type": "elephant_trumpeting", "frames": 15 },
+      "walk": { "animation_type": "elephant_walking", "frames": 10 },
+      "idle": { "animation_type": "elephant_idle", "frames": 1 }
+    },
+    "tiger": {
+      "stalk": { "animation_type": "tiger_stalking", "frames": 12 },
+      "roar": { "animation_type": "tiger_roaring", "frames": 20 },
+      "idle": { "animation_type": "tiger_idle", "frames": 1 }
+    },
+    "wolf": {
+      "howl": { "animation_type": "wolf_howling", "frames": 15 },
+      "run": { "animation_type": "wolf_running", "frames": 12 },
+      "idle": { "animation_type": "wolf_idle", "frames": 1 }
+    },
+    "horse": {
+      "gallop": { "animation_type": "horse_galloping", "frames": 14 },
+      "trot": { "animation_type": "horse_trotting", "frames": 10 },
+      "idle": { "animation_type": "horse_idle", "frames": 1 }
+    },
+    "monkey": {
+      "swing": { "animation_type": "monkey_swinging", "frames": 12 },
+      "climb": { "animation_type": "monkey_climbing", "frames": 10 },
+      "idle": { "animation_type": "monkey_idle", "frames": 1 }
+    },
+    "fox": {
+      "sneak": { "animation_type": "fox_sneaking", "frames": 10 },
+      "idle": { "animation_type": "fox_idle", "frames": 1 }
+    },
+    "deer": {
+      "leap": { "animation_type": "deer_leaping", "frames": 12 },
+      "graze": { "animation_type": "deer_grazing", "frames": 8 },
+      "idle": { "animation_type": "deer_idle", "frames": 1 }
+    },
+    "penguin": {
+      "waddle": { "animation_type": "penguin_waddling", "frames": 10 },
+      "slide": { "animation_type": "penguin_sliding", "frames": 12 },
+      "idle": { "animation_type": "penguin_idle", "frames": 1 }
+    },
+    "kangaroo": {
+      "bounce": { "animation_type": "kangaroo_bouncing", "frames": 10 },
+      "idle": { "animation_type": "kangaroo_idle", "frames": 1 }
+    },
+    "zebra": {
+      "run": { "animation_type": "zebra_running", "frames": 12 },
+      "idle": { "animation_type": "zebra_idle", "frames": 1 }
+    },
+    "giraffe": {
+      "walk": { "animation_type": "giraffe_walking", "frames": 10 },
+      "idle": { "animation_type": "giraffe_idle", "frames": 1 }
+    },
+    "owl": {
+      "hoot": { "animation_type": "owl_hooting", "frames": 8 },
+      "fly": { "animation_type": "owl_flying", "frames": 12 },
+      "idle": { "animation_type": "owl_idle", "frames": 1 }
+    },
+    "snake": {
+      "slither": { "animation_type": "snake_slithering", "frames": 10 },
+      "idle": { "animation_type": "snake_idle", "frames": 1 }
+    },
+    "frog": {
+      "leap": { "animation_type": "frog_leaping", "frames": 8 },
+      "croak": { "animation_type": "frog_croaking", "frames": 6 },
+      "idle": { "animation_type": "frog_idle", "frames": 1 }
+    },
+    "butterfly": {
+      "flutter": { "animation_type": "butterfly_fluttering", "frames": 12 },
+      "idle": { "animation_type": "butterfly_idle", "frames": 1 }
+    },
+    "squirrel": {
+      "scurry": { "animation_type": "squirrel_scurrying", "frames": 10 },
+      "idle": { "animation_type": "squirrel_idle", "frames": 1 }
+    },
+    "hamster": {
+      "run": { "animation_type": "hamster_running", "frames": 10 },
+      "idle": { "animation_type": "hamster_idle", "frames": 1 }
+    },
+    "chicken": {
+      "cluck": { "animation_type": "chicken_clucking", "frames": 8 },
+      "peck": { "animation_type": "chicken_pecking", "frames": 10 },
+      "idle": { "animation_type": "chicken_idle", "frames": 1 }
+    },
+    "pig": {
+      "oink": { "animation_type": "pig_oinking", "frames": 8 },
+      "wallow": { "animation_type": "pig_wallowing", "frames": 10 },
+      "idle": { "animation_type": "pig_idle", "frames": 1 }
+    },
+    "cow": {
+      "moo": { "animation_type": "cow_mooing", "frames": 8 },
+      "graze": { "animation_type": "cow_grazing", "frames": 10 },
+      "idle": { "animation_type": "cow_idle", "frames": 1 }
+    },
+    "sheep": {
+      "bleat": { "animation_type": "sheep_bleating", "frames": 8 },
+      "graze": { "animation_type": "sheep_grazing", "frames": 10 },
+      "idle": { "animation_type": "sheep_idle", "frames": 1 }
+    },
+    "goat": {
+      "bleat": { "animation_type": "goat_bleating", "frames": 8 },
+      "climb": { "animation_type": "goat_climbing", "frames": 10 },
+      "idle": { "animation_type": "goat_idle", "frames": 1 }
+    },
+    "turkey": {
+      "gobble": { "animation_type": "turkey_gobbling", "frames": 8 },
+      "strut": { "animation_type": "turkey_strutting", "frames": 10 },
+      "idle": { "animation_type": "turkey_idle", "frames": 1 }
+    },
+    "donkey": {
+      "bray": { "animation_type": "donkey_bray", "frames": 8 },
+      "walk": { "animation_type": "donkey_walking", "frames": 10 },
+      "idle": { "animation_type": "donkey_idle", "frames": 1 }
+    },
+    "llama": {
+      "spit": { "animation_type": "llama_spitting", "frames": 8 },
+      "walk": { "animation_type": "llama_walking", "frames": 10 },
+      "idle": { "animation_type": "llama_idle", "frames": 1 }
+    },
+    "alpaca": {
+      "spit": { "animation_type": "alpaca_spitting", "frames": 8 },
+      "walk": { "animation_type": "alpaca_walking", "frames": 10 },
+      "idle": { "animation_type": "alpaca_idle", "frames": 1 }
+    },
+    "peacock": {
+      "display": { "animation_type": "peacock_displaying", "frames": 12 },
+      "strut": { "animation_type": "peacock_strutting", "frames": 10 },
+      "idle": { "animation_type": "peacock_idle", "frames": 1 }
+    },
+    "raccoon": {
+      "scavenge": { "animation_type": "raccoon_scavenging", "frames": 10 },
+      "idle": { "animation_type": "raccoon_idle", "frames": 1 }
+    },
+    "hedgehog": {
+      "roll": { "animation_type": "hedgehog_rolling", "frames": 8 },
+      "idle": { "animation_type": "hedgehog_idle", "frames": 1 }
+    },
+    "beaver": {
+      "build": { "animation_type": "beaver_building", "frames": 10 },
+      "swim": { "animation_type": "beaver_swimming", "frames": 12 },
+      "idle": { "animation_type": "beaver_idle", "frames": 1 }
+    }
+
+  },
+  "generic": {
+    "idle": "default_idle"
+  }
+}

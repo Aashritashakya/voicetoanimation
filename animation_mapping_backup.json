@@ -1,0 +1,648 @@
+{
+  "animals": {
+    "cow": "sprites/cow",
+    "dog": "sprites/dog",
+    "cat": "sprites/cat",
+    "monkey": "sprites/monkey",
+    "bird": "sprites/bird",
+    "elephant": "sprites/elephant",
+    "lion": "sprites/lion",
+    "tiger": "sprites/tiger",
+    "horse": "sprites/horse",
+    "rabbit": "sprites/rabbit"
+  },
+  "actions": {
+    "eat": "sprites/*_eat_spritesheet.png",
+    "jump": "sprites/*_jump_spritesheet.png",
+    "run": "sprites/*_run_spritesheet.png",
+    "sleep": "sprites/*_sleep_spritesheet.png",
+    "chirp": "sprites/*_chirp_spritesheet.png",
+    "fly": "sprites/*_fly_spritesheet.png",
+    "swim": "sprites/*_swim_spritesheet.png",
+    "walk": "sprites/*_walk_spritesheet.png",
+    "roar": "sprites/*_roar_spritesheet.png",
+    "bite": "sprites/*_bite_spritesheet.png"
+  },
+  "animations": {
+    "cow": {
+      "eat": {
+        "sprite_sheet": "sprites/cow_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/cow_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/cow_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/cow_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/cow_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/cow_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/cow_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/cow_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/cow_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/cow_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "dog": {
+      "eat": {
+        "sprite_sheet": "sprites/dog_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/dog_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/dog_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/dog_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/dog_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/dog_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/dog_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/dog_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/dog_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/dog_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "cat": {
+      "eat": {
+        "sprite_sheet": "sprites/cat_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/cat_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/cat_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/cat_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/cat_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/cat_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/cat_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/cat_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/cat_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/cat_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "monkey": {
+      "eat": {
+        "sprite_sheet": "sprites/monkey_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/monkey_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/monkey_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/monkey_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/monkey_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/monkey_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/monkey_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/monkey_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/monkey_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/monkey_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "bird": {
+      "eat": {
+        "sprite_sheet": "sprites/bird_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/bird_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/bird_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/bird_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/bird_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/bird_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/bird_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/bird_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/bird_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/bird_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "elephant": {
+      "eat": {
+        "sprite_sheet": "sprites/elephant_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/elephant_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/elephant_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/elephant_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/elephant_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/elephant_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/elephant_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/elephant_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/elephant_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/elephant_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "lion": {
+      "eat": {
+        "sprite_sheet": "sprites/lion_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/lion_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/lion_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/lion_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/lion_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/lion_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/lion_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/lion_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/lion_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/lion_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "tiger": {
+      "eat": {
+        "sprite_sheet": "sprites/tiger_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/tiger_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/tiger_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/tiger_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/tiger_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/tiger_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/tiger_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/tiger_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/tiger_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/tiger_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "horse": {
+      "eat": {
+        "sprite_sheet": "sprites/horse_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/horse_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/horse_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/horse_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/horse_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/horse_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/horse_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/horse_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/horse_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/horse_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    },
+    "rabbit": {
+      "eat": {
+        "sprite_sheet": "sprites/rabbit_eat_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "jump": {
+        "sprite_sheet": "sprites/rabbit_jump_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "run": {
+        "sprite_sheet": "sprites/rabbit_run_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "sleep": {
+        "sprite_sheet": "sprites/rabbit_sleep_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "chirp": {
+        "sprite_sheet": "sprites/rabbit_chirp_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "fly": {
+        "sprite_sheet": "sprites/rabbit_fly_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "swim": {
+        "sprite_sheet": "sprites/rabbit_swim_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "walk": {
+        "sprite_sheet": "sprites/rabbit_walk_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "roar": {
+        "sprite_sheet": "sprites/rabbit_roar_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      },
+      "bite": {
+        "sprite_sheet": "sprites/rabbit_bite_spritesheet.png",
+        "frame_count": 8,
+        "frame_width": 100,
+        "frame_height": 100
+      }
+    }
+  }
+}
